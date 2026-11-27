@@ -1,0 +1,41 @@
+id: research-protocol
+version: 1.0.0
+status: CANDIDATE
+stage: G3
+execution: MODEL
+sources: [S02a, S03]
+principles:
+  - {source: S02a, principle: research-questions}
+  - {source: S02a, principle: search-protocol}
+  - {source: S03, principle: snowballing}
+  - {source: S03, principle: stopping}
+required_modes: [RESEARCH]
+activation_rule_id: mode-floor
+dependencies: []
+inputs:
+  - {kind: contract, cardinality: one}
+checks:
+  - {id: questions-defined, subject: run, validator: output-schema-v1, on_adverse: block}
+  - {id: questions-trace-contract, subject: run, validator: references-v1, on_adverse: block}
+  - {id: search-plan, subject: run, validator: search-plan-v1, on_adverse: block}
+outputs: [research_question, source_search]
+output_schema_id: research-protocol-output
+evidence_policy: >-
+  Questions, searches and stop conditions are model proposals. A question counts as
+  covered only when a later method cites retrieved or observed records for it; the plan
+  itself is never evidence.
+  In DEVELOPMENT, material research questions are about decisions needed before
+  implementation. A check of the new artifact belongs under acceptance, not as
+  evidence required to complete research. Use a deferred prerequisite for such a
+  check or for an action that needs separate owner permission.
+tradeoff_dimensions: [breadth, depth, retrieval-cost]
+validator_ids: [output-schema-v1, references-v1, search-plan-v1]
+completion_rule_id: all-blocking-checks-satisfied
+exception_tags: []
+emits:
+  - {path: "questions[]", kind: research_question, origin: HYPOTHESIS, verification: STRUCTURE_VALIDATED, key: id, role: question}
+  - {path: "searches[]", kind: source_search, origin: HYPOTHESIS, verification: ATTRIBUTED, key: id, role: planned_search}
+limitation: >-
+  Adapts a review protocol to one task; it is not a systematic review. Snowballing is a
+  route the plan may select, not a quota. The stopping rule bounds work and does not
+  prove coverage of the field.

@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+# Dedicated PostgreSQL container for the metacognitive-autonomy runner.
+# Default action is idempotent: create what is missing, verify, print JSON on stdout.
+#   pg-up                    create or reuse the container, ensure the runtime role
+#   pg-up --dry-run          print the plan; change nothing, contact no daemon
+#   pg-up --status           read-only state as JSON
+#   pg-up --rollback --yes   remove the container, its volume and the env file
+set -uo pipefail
+
+DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+NAME="${METACOGNITIVE_PG_NAME:-metacognitive-autonomy-db}"
+IMAGE="${METACOGNITIVE_PG_IMAGE:-postgres:17-alpine}"
+PORT="${METACOGNITIVE_PG_PORT:-5436}"
+VOLUME="${METACOGNITIVE_PG_VOLUME:-metacognitive-autonomy-db-data}"
+DB=metacognitive
+OWNER=metacognitive_owner
+RUNTIME=metacognitive_runtime
+ENV_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/metacognitive-autonomy/env"
+ROLES_SQL="$DIR/../migrations/000_roles.sql"
+CONTAINER_PORT=5432
+ACTION="${1:-up}"
+YES="${YES:-}"
+case "${1:-}" in --dry-run) ACTION=up DRY=1 ;; --status) ACTION=status ;; --rollback) ACTION=rollback ;; esac
+case "${2:-}" in --yes) YES=1 ;; esac
+export DRY="${DRY:-}"
+
+log() { printf '%s\n' "$*" >&2; }
+die() { log "pg-up: $*"; exit 1; }
+random() { od -An -N24 -tx1 /dev/urandom | tr -d ' \n'; }
+
+password_of() { # $1 = DSN variable name in ENV_FILE; prints the password or nothing
+  [ -r "$ENV_FILE" ] || return 0
+  sed -nE "s#^$1=postgresql://[^:]+:([^@]+)@.*#\1#p" "$ENV_FILE" | head -1
+}
+
+container_state() {
+  local s
+  s="$(docker inspect "$NAME" --format '{{.State.Status}}' 2>/dev/null | tr -d '[:space:]')"
+  printf '%s' "${s:-absent}"
+}
+
+steps='["write DSNs to the env file with mode 0600 before any state is created","create container if absent (restart unless-stopped, bound to 127.0.0.1 only)","wait until a query in the skill database succeeds","create the runtime role and set its login password"]'
+
+plan() {
+  jq -cn --arg name "$NAME" --arg image "$IMAGE" --argjson port "$PORT" \
+    --arg volume "$VOLUME" --arg db "$DB" --arg owner "$OWNER" --arg runtime "$RUNTIME" \
+    --arg env_file "$ENV_FILE" --arg state "$(container_state 2>/dev/null || printf unknown)" \
+    --argjson steps "$steps" \
+    '{ok:true,code:"PG_DRY_RUN",mutated:false,container:$name,image:$image,bind:"127.0.0.1",port:$port,volume:$volume,database:$db,owner_role:$owner,runtime_role:$runtime,env_file:$env_file,current_state:$state,steps:$steps}'
+}
+
+status() {
+  local state ready envmode roles
+  state="$(container_state)"
+  ready=false
+  if [ "$state" = running ] && docker exec "$NAME" psql -U "$OWNER" -d "$DB" -Atc 'select 1' >/dev/null 2>&1; then ready=true; fi
+  if [ -e "$ENV_FILE" ]; then envmode="$(stat -c '%a' "$ENV_FILE")"; else envmode=absent; fi
+  roles="$(docker exec "$NAME" psql -U "$OWNER" -d "$DB" -Atc "select rolname||' superuser='||rolsuper||' createdb='||rolcreatedb from pg_roles where rolname in ('$OWNER','$RUNTIME') order by 1" 2>/dev/null | tr '\n' ';')"
+  jq -cn --arg state "$state" --argjson ready "$ready" --arg env_file "$ENV_FILE" --arg env_mode "$envmode" \
+    --arg roles "$roles" --argjson port "$PORT" \
+    '{ok:true,code:"PG_STATUS",container_state:$state,ready:$ready,bind:"127.0.0.1",port:$port,env_file:$env_file,env_file_mode:$env_mode,roles:$roles}'
+}
+
+rollback() {
+  [ "$YES" = 1 ] || die "rollback removes the container, its volume and $ENV_FILE; rerun with --rollback --yes"
+  if [ "$(container_state)" != absent ]; then
+    docker rm -f "$NAME" >/dev/null 2>&1 || die "could not remove container $NAME"
+  fi
+  if docker volume inspect "$VOLUME" >/dev/null 2>&1; then
+    docker volume rm "$VOLUME" >/dev/null 2>&1 || die "could not remove volume $VOLUME"
+  fi
+  rm -f "$ENV_FILE"
+  jq -cn '{ok:true,code:"PG_ROLLBACK",removed:["container","volume","env_file"]}'
+}
+
+case "$ACTION" in
+  status) status; exit $? ;;
+  rollback) rollback; exit $? ;;
+  up) ;;
+  *) die "unknown argument: $ACTION" ;;
+esac
+
+command -v docker >/dev/null || die "docker is not installed"
+command -v jq >/dev/null || die "jq is not installed"
+[ -r "$ROLES_SQL" ] || die "missing $ROLES_SQL"
+if [ "${DRY:-}" = 1 ]; then plan; exit 0; fi
+
+OWNER_PW="$(password_of METACOGNITIVE_ADMIN_DSN)"
+RUNTIME_PW="$(password_of METACOGNITIVE_DSN)"
+if [ -z "$OWNER_PW" ] || [ -z "$RUNTIME_PW" ]; then
+  [ "$(container_state)" = absent ] || die "container $NAME exists but $ENV_FILE has no readable passwords"
+  OWNER_PW="${OWNER_PW:-$(random)}"
+  RUNTIME_PW="${RUNTIME_PW:-$(random)}"
+fi
+
+# Credentials are persisted before any state exists, so a later failure never orphans them.
+mkdir -p "$(dirname "$ENV_FILE")"
+ENV_NEW="$(mktemp "$(dirname "$ENV_FILE")/.env.XXXXXX")"
+chmod 600 "$ENV_NEW"
+printf 'METACOGNITIVE_DSN=postgresql://%s:%s@127.0.0.1:%s/%s\n' "$RUNTIME" "$RUNTIME_PW" "$PORT" "$DB" > "$ENV_NEW"
+printf 'METACOGNITIVE_ADMIN_DSN=postgresql://%s:%s@127.0.0.1:%s/%s\n' "$OWNER" "$OWNER_PW" "$PORT" "$DB" >> "$ENV_NEW"
+mv -f "$ENV_NEW" "$ENV_FILE"
+chmod 600 "$ENV_FILE"
+
+STATE="$(container_state)"
+CREATED=false
+if [ "$STATE" = absent ]; then
+  if docker volume inspect "$VOLUME" >/dev/null 2>&1; then
+    die "container is absent but volume $VOLUME exists; remove it explicitly before creating a new container"
+  fi
+  ENV_TMP="$(mktemp)"
+  chmod 600 "$ENV_TMP"
+  printf 'POSTGRES_USER=%s\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=%s\n' "$OWNER" "$OWNER_PW" "$DB" > "$ENV_TMP"
+  docker run -d --name "$NAME" --label metacognitive-autonomy=1 \
+    --restart unless-stopped --env-file "$ENV_TMP" \
+    -p "127.0.0.1:${PORT}:${CONTAINER_PORT}" \
+    -v "${VOLUME}:/var/lib/postgresql/data" "$IMAGE" >/dev/null \
+    || { rm -f "$ENV_TMP"; die "docker run failed"; }
+  rm -f "$ENV_TMP"
+  CREATED=true
+elif [ "$STATE" != running ]; then
+  docker start "$NAME" >/dev/null || die "could not start existing container $NAME"
+fi
+
+READY=false
+for _ in $(seq 1 90); do
+  if docker exec "$NAME" psql -U "$OWNER" -d "$DB" -Atc 'select 1' >/dev/null 2>&1; then READY=true; break; fi
+  sleep 1
+done
+[ "$READY" = true ] || die "PostgreSQL did not answer a query in $DB within 90 s; inspect with: docker logs $NAME"
+
+{ printf "\\set runtime_pw '%s'\n" "$RUNTIME_PW"; cat "$ROLES_SQL"; } \
+  | docker exec -i "$NAME" psql -q -v ON_ERROR_STOP=1 -U "$OWNER" -d "$DB" >/dev/null \
+  || die "runtime role provisioning failed"
+
+HOST_LOGIN=false
+if PGPASSWORD="$RUNTIME_PW" psql "postgresql://$RUNTIME@127.0.0.1:$PORT/$DB" -Atc 'select current_user' 2>/dev/null | grep -qx "$RUNTIME"; then HOST_LOGIN=true; fi
+
+jq -cn --arg name "$NAME" --arg image "$IMAGE" --argjson port "$PORT" --argjson created "$CREATED" \
+  --argjson ready "$READY" --argjson host_login "$HOST_LOGIN" --arg env_file "$ENV_FILE" --arg runtime "$RUNTIME" \
+  '{ok:true,code:"PG_UP",container:$name,image:$image,bind:"127.0.0.1",port:$port,created:$created,ready:$ready,host_login_as_runtime:$host_login,env_file:$env_file,env_file_mode:"600",runtime_role:$runtime}'

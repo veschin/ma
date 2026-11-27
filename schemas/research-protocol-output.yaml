@@ -1,0 +1,88 @@
+$id: ma://schemas/research-protocol-output
+type: object
+additionalProperties: false
+required: [questions, scope, axes, source_classes, searches, include, exclude, stop, revision_reason, acquisition]
+properties:
+  questions:
+    type: array
+    minItems: 1
+    maxItems: 24
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, text, serves, material, evidence_needed, resolved_when]
+      properties:
+        id: {$ref: "common#/$defs/id"}
+        text: {$ref: "common#/$defs/text"}
+        serves:
+          type: array
+          minItems: 1
+          maxItems: 24
+          items: {$ref: "common#/$defs/row"}
+        material: {type: boolean}
+        evidence_needed: {$ref: "common#/$defs/text"}
+        resolved_when: {$ref: "common#/$defs/text"}
+  scope:
+    type: object
+    additionalProperties: false
+    required: [versions, time, environment]
+    properties:
+      versions: {$ref: "common#/$defs/note"}
+      time: {$ref: "common#/$defs/note"}
+      environment: {$ref: "common#/$defs/note"}
+  axes:
+    type: array
+    minItems: 1
+    maxItems: 24
+    items: {$ref: "common#/$defs/short"}
+  source_classes:
+    type: array
+    minItems: 1
+    maxItems: 12
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, kind, role]
+      properties:
+        id: {$ref: "common#/$defs/id"}
+        kind: {type: string, enum: [official-document, publication, source-code, runtime-observation, standard, other]}
+        role: {$ref: "common#/$defs/text"}
+  searches:
+    type: array
+    minItems: 1
+    maxItems: 40
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, question, route, query, rationale]
+      properties:
+        id: {$ref: "common#/$defs/id"}
+        question: {$ref: "common#/$defs/question"}
+        route: {type: string, enum: [web-search, local-inspection, runtime-probe, citation]}
+        prerequisite: {$ref: "common#/$defs/prerequisite"}
+        query: {type: string, minLength: 1, maxLength: 1000}
+        rationale: {$ref: "common#/$defs/text"}
+      if:
+        properties:
+          route: {const: runtime-probe}
+      then:
+        required: [prerequisite]
+  include:
+    type: array
+    minItems: 1
+    maxItems: 24
+    items: {$ref: "common#/$defs/text"}
+  exclude:
+    type: array
+    minItems: 1
+    maxItems: 24
+    items: {$ref: "common#/$defs/text"}
+  stop:
+    type: object
+    additionalProperties: false
+    required: [when, max_searches_per_question]
+    properties:
+      when: {$ref: "common#/$defs/text"}
+      max_searches_per_question: {type: integer, minimum: 1, maximum: 10}
+  revision_reason: {$ref: "common#/$defs/note"}
+  acquisition: {$ref: "common#/$defs/acquisition"}

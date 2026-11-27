@@ -1,0 +1,34 @@
+id: quantitative-analysis
+version: 1.1.0
+status: CANDIDATE
+stage: G4
+execution: MODEL
+sources: [S10]
+principles:
+  - {source: S10, principle: verifiability}
+required_modes: []
+activation_rule_id: quantitative-question
+dependencies: [research-protocol]
+inputs:
+  - {kind: contract, cardinality: one}
+  - {kind: evidence, cardinality: many}
+checks:
+  - {id: inputs-provenanced, subject: run, validator: references-v1, on_adverse: block}
+  - {id: calculation-executed, subject: run, validator: calculation-v1, on_adverse: block}
+outputs: [calculation]
+output_schema_id: quantitative-analysis-output
+evidence_policy: >-
+  Supply typed inputs, units and one allowlisted operation; the runner performs the
+  arithmetic. Preserve the name used by the checked source in an exact clause such
+  as "Capacity is 50 GB" or "Capacity = 50 GB". An estimated or unverified input
+  must stay conditional; it is not a measurement.
+tradeoff_dimensions: [precision, input-availability, validity-range]
+validator_ids: [output-schema-v1, references-v1, calculation-v1]
+completion_rule_id: all-blocking-checks-satisfied
+exception_tags: []
+emits:
+  - {path: "$", kind: calculation, origin: DERIVED, verification: DERIVED, key: null, role: result}
+limitation: >-
+  Only sum, difference, product and ratio over intervals exist. A task that needs
+  another formula opens an acquisition job; the runner never invents one and never
+  evaluates expression text.

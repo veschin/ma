@@ -1,0 +1,212 @@
+# Metacognitive Autonomy catalogue. Definitions live here; runtime instances live in PostgreSQL.
+id: metacognitive-autonomy
+version: 1.1.0
+status: CANDIDATE
+review_evidence: >-
+  Not yet approved. Entries become APPROVED for normal runs only when gold/approval.yaml
+  records the owner's designated review authority for exactly this catalogue content hash.
+composition_basis:
+  source: S01
+  principle: situational-method-assembly
+  limitation: >-
+    The catalogue applies the idea of composing a situation-specific method from existing
+    fragments under assembly constraints (floors, activation rules, dependencies). The
+    publication itself could not be retrieved, so this is a retained bibliographic basis,
+    not a verified reading.
+sources:
+  - id: S01
+    citation: "Brinkkemper, Saeki, Harmsen (1999), Meta-modelling based assembly techniques for situational method engineering, Information Systems 24(3), 209-228"
+    uri: https://www.sciencedirect.com/science/article/abs/pii/S0306437999000162
+    doi: 10.1016/S0306-4379(99)00016-2
+    access: blocked
+    checked: >-
+      2026-11-25: the publisher page returned HTTP 403 (bot protection) to both the read
+      tool and curl; the Crossref record confirms the title, DOI and year only.
+    limitation: No abstract or body text was retrieved; no excerpt is registered.
+  - id: S02a
+    citation: "Kitchenham & Charters (2007), Guidelines for performing Systematic Literature Reviews in Software Engineering, EBSE-2007-01, version 2.3"
+    uri: https://www.cse.chalmers.se/~feldt/advice/kitchenham_2007_systematic_reviews_report_updated.pdf
+    access: full_text
+    items:
+      - {principle: research-questions, locator: "Section 2.4", summary: Define the review question and procedure in the protocol.}
+      - {principle: search-protocol, locator: "Section 2.4", summary: Define a search strategy that covers relevant literature.}
+      - {principle: synthesis, locator: "Section 6.5.1", summary: Present study data in a form that answers the review question.}
+      - principle: quality-evaluation
+        locator: "Section 6.3, Study Quality Assessment"
+        summary: Individual primary studies are assessed for quality, and one use of those assessments is to weight the studies in the synthesis.
+        limitation: Registered as a faithful summary; no verbatim excerpt was captured for this principle.
+    limitation: >-
+      The report prescribes a systematic literature review; this catalogue adapts its
+      protocol discipline to single tasks and does not claim to perform a systematic review.
+  - id: S02b
+    citation: "Petersen, Vakkalanka, Kuzniarz (2015), Guidelines for conducting systematic mapping studies in software engineering: An update, Information and Software Technology 53, 1-18"
+    uri: https://www.sciencedirect.com/science/article/pii/S0950584915000646
+    doi: 10.1016/j.infsof.2015.03.007
+    access: blocked
+    checked: >-
+      2026-11-25: the publisher page returned HTTP 403 (bot protection); the Crossref
+      record confirms the title, DOI and year only.
+    limitation: No abstract or body text was retrieved; no method cites this source alone.
+  - id: S03
+    citation: "Wohlin (2014), Guidelines for Snowballing in Systematic Literature Studies and a Replication in Software Engineering, EASE"
+    uri: https://www.wohlin.eu/ease14.pdf
+    access: full_text
+    items:
+      - {principle: snowballing, locator: "Section 1", summary: Find related papers through references and citations.}
+      - {principle: duplicates, locator: "Section 3.2.1", summary: Skip papers screened in earlier searches or iterations.}
+      - {principle: stopping, locator: "Section 3.3", summary: End the iteration once neither search direction finds new papers.}
+    limitation: >-
+      The duplicate rule skips papers already screened and does not reconcile distinct
+      reports of one study; the stopping rule does not guarantee complete coverage.
+  - id: S04
+    citation: "Zave & Jackson (1997), Four Dark Corners of Requirements Engineering, ACM TOSEM 6(1), 1-30"
+    uri: https://www.cse.msu.edu/~chengb/RE-491/Papers/dark-corners-re-zave-jackson.pdf
+    retrieved_from: https://www.fceia.unr.edu.ar/asist/zave00.pdf
+    access: full_text
+    checked: >-
+      The listed copy failed with a certificate verification error; the same paper was
+      read from a university course copy on 2026-11-25.
+    items:
+      - {principle: domain-knowledge, locator: "Section 1", summary: Use knowledge of the domain to connect requirements to implementation specifications.}
+      - {principle: optative-indicative, locator: "Section 3.3 and Table I", summary: Separate required outcomes from statements about the domain.}
+    limitation: >-
+      The paper develops a formal treatment of refinement and entailment; this catalogue
+      keeps the distinction between declarations and optative requirements only.
+  - id: S05
+    citation: "Jureta, Mylopoulos, Faulkner (2008), Revisiting the Core Ontology and Problem in Requirements Engineering, arXiv:0811.4364"
+    uri: https://arxiv.org/abs/0811.4364
+    retrieved_from: https://arxiv.org/pdf/0811.4364
+    access: full_text
+    items:
+      - {principle: stakeholder, locator: "Abstract", summary: Distinguish different kinds of stakeholder statements.}
+      - {principle: assumption, locator: "Section 3.2", summary: Record asserted beliefs about the domain as assumptions.}
+      - {principle: goal-quality, locator: "Section 3.3", summary: Distinguish desired values or ranges for qualities from other desired outcomes.}
+    limitation: >-
+      A definition classifies communicated content; it does not establish that a stated
+      belief is true. The ontology is used only to keep concepts apart.
+  - id: S06
+    citation: "Seater, Jackson & Gheyi, Requirement Progression in Problem Frames: Deriving Specifications from Requirements"
+    uri: https://web.mit.edu/~rseater/www/papers/REJ.pdf
+    access: full_text
+    items:
+      - {principle: progression, locator: "Section 3", summary: Refine a requirement toward a specification in steps.}
+      - {principle: retained-assumptions, locator: "Section 3", summary: Preserve the assumptions that justify each refinement.}
+      - {principle: traceability, locator: "Section 1", summary: Retain earlier reasoning when extending the refinement.}
+    limitation: >-
+      The correctness argument depends on the retained assumptions; the catalogue records
+      the trail and does not reproduce the derivation or its mechanical check.
+  - id: S07
+    citation: "van Lamsweerde & Letier (2000), Handling Obstacles in Goal-Oriented Requirements Engineering, IEEE TSE 26(10), 978-1005"
+    uri: https://www.cs.ucf.edu/~turgut/heng_than.pdf
+    retrieved_from: https://webperso.info.ucl.ac.be/~avl/files/TSE-Obstacles.pdf
+    access: full_text
+    checked: >-
+      The listed copy failed with a certificate verification error; the author's copy was
+      read on 2026-11-25.
+    items:
+      - {principle: obstacle, locator: "Section 3", summary: Identify conditions under which domain behavior can prevent a goal.}
+      - {principle: obstacle-generation, locator: "Section 4", summary: Consider exceptional behavior that can invalidate an initial requirement or assumption.}
+      - {principle: resolution, locator: "Section 4", summary: Remove an obstacle or reduce or tolerate its impact.}
+      - {principle: iteration, locator: "Section 4", summary: Stop when the remaining obstacles are acceptable.}
+    limitation: >-
+      The formal obstacle calculus is not implemented. Completeness of an obstacle set is
+      relative to the domain knowledge available.
+  - id: S08
+    citation: "Mylopoulos, Chung & Nixon (1992), Representing and Using Nonfunctional Requirements: A Process-Oriented Approach, IEEE TSE 18(6), 483-497"
+    uri: https://www.cse.msu.edu/~cse870/Materials/GoalModeling/IEEEXplore-NFR-92.pdf
+    retrieved_from: http://csis.pace.edu/~marchese/CS775/Papers/Mylopoulos_nonfunc_req.pdf
+    access: full_text_ocr
+    checked: >-
+      The listed copy failed with a certificate verification error. A scanned copy was
+      downloaded on 2026-11-25 and read with OCR; excerpts are matched against the OCR
+      text, so a character-level error of the scanner cannot be excluded.
+    items:
+      - principle: softgoal
+        locator: "Section on goals and the goal graph"
+        summary: Design choices can support or undermine qualitative goals by degrees.
+      - {principle: satisficing, locator: "Section on goals and the goal graph", summary: Evaluate whether nonfunctional goals are met within acceptable bounds.}
+      - {principle: contribution, locator: "Section on the labelling algorithm", summary: Distinguish the effects of a design contribution.}
+      - {principle: conflict, locator: "Section on correlation rules", summary: Record mutually exclusive choices and substantial negative interactions.}
+    limitation: >-
+      A scanned copy was read with OCR. The catalogue distinguishes acceptable
+      outcomes, contributions and conflicts without implementing label propagation.
+  - id: S09
+    citation: "Wieringa (2014), Design Science Methodology for Information Systems and Software Engineering, Springer"
+    uri: https://link.springer.com/book/10.1007/978-3-662-43839-8
+    access: abstract_only
+    items:
+      - {principle: design-cycle, locator: "About this book", summary: Alternate designing an artifact with evaluating how it performs.}
+      - {principle: context-validation, locator: "About this book", summary: Evaluate an artifact under the conditions for which it was designed.}
+    limitation: >-
+      Only the publisher overview was accessible. The book's detailed validation
+      procedures were not reviewed.
+  - id: S10
+    citation: "NASA, Systems Engineering Handbook, Appendix C: How to Write a Good Requirement"
+    uri: https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement/
+    access: full_text
+    items:
+      - {principle: necessity, locator: "Appendix C.4, Traceability", summary: Check whether each requirement is necessary for its parent objective.}
+      - {principle: verifiability, locator: "Appendix C.4, Verifiability/Testability", summary: Identify an observable way to check each requirement.}
+      - principle: checklist-attributes
+        locator: "Appendix C.4, Requirements Validation Checklist"
+        summary: The checklist separates the categories clarity, completeness, compliance, consistency, traceability, correctness, functionality, performance, interfaces, maintainability, reliability, verifiability/testability and data usage.
+        limitation: Registered as a faithful summary of the category labels; the adaptation is not a NASA compliance claim.
+    limitation: >-
+      The checklist is adapted for a single task; system-specific verification criteria
+      remain the project's. No NASA endorsement is implied.
+  - id: S11
+    citation: "ISO 9241-11:2018, Ergonomics of human-system interaction - Part 11: Usability: Definitions and Concepts"
+    uri: https://www.iso.org/standard/63500.html
+    access: abstract_only
+    items:
+      - {principle: usability-definition, locator: "Abstract", summary: Treat usability as a result of actual use.}
+      - {principle: scope-limit, locator: "Abstract", summary: Do not infer a specific design or evaluation method from the standard.}
+    limitation: >-
+      Only the abstract was accessible and it names no evaluation method. The catalogue
+      treats usability as an outcome of use in context and claims no compliance with the
+      standard.
+applicability:
+  rules:
+    - {id: material-decision,   meaning: The task asks for a choice between materially different solutions.}
+    - {id: quantitative-question, meaning: The task needs a quantitative answer from numeric inputs.}
+    - {id: goal-obstacle,       meaning: Goal failure or a violated assumption is a material concern.}
+    - {id: persistent-mutation, meaning: The task creates or changes persistent files or state.}
+    - {id: human-interaction,   meaning: A person operates or interacts with the result itself, such as an interface or a tool or a workflow; a document that is only read does not qualify.}
+    - {id: specification-output, meaning: The deliverable is or contains a specification.}
+  # Reviewed exclusion sentences. A FALSE fact exists only when the owner confirms a row
+  # in section R or B whose modality is FORBIDDEN or NOT_APPLICABLE and whose text equals
+  # one of these sentences in the run's locale.
+  exclusions:
+    material-decision:
+      en: No choice between alternative solutions is part of this task.
+      ru: Выбор между альтернативными решениями в эту задачу не входит.
+    quantitative-question:
+      en: No quantitative calculation is part of this task.
+      ru: Количественные расчёты в эту задачу не входят.
+    goal-obstacle:
+      en: Analysis of obstacles to the goal is not needed for this task.
+      ru: Анализ препятствий для цели в этой задаче не нужен.
+    persistent-mutation:
+      en: This task must not create or change any persistent file or state.
+      ru: Эта задача не должна создавать и менять постоянные файлы и состояние.
+    human-interaction:
+      en: Interaction of a person with the result is not part of this task.
+      ru: Взаимодействие человека с результатом в эту задачу не входит.
+    specification-output:
+      en: Delivering a specification is not part of this task.
+      ru: Выдача спецификации в эту задачу не входит.
+  # Facts the runner derives itself; each cites its premise record.
+  derived:
+    - {rule: persistent-mutation, mode: DEVELOPMENT, value: "TRUE", reason: DEVELOPMENT delivers a created or modified artifact, which is a persistent change.}
+  # Automatic deferrals for dimensions that a mode leaves genuinely open. They stay
+  # PENDING_CHECK in the matrix and are reported as deferred unknowns.
+  deferred_by_mode:
+    - rule: persistent-mutation
+      modes: [RESEARCH, ANALYSIS]
+      reason: This mode produces no artifact, so no persistent change is planned.
+      impact: failure-recovery-analysis stays inactive unless an artifact or a state-changing probe appears.
+      reopen_condition: An artifact record or a probe recorded as changing persistent state appears in the run.
+  # Default impact and reopen text when the model marks an unknown dimension immaterial.
+  unknown_defaults:
+    impact: The method for this dimension stays inactive; its analysis is absent from the result.
+    reopen_condition: A later record or contract change gives positive evidence for the dimension.

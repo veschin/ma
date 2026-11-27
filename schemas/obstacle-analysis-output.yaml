@@ -1,0 +1,44 @@
+$id: ma://schemas/obstacle-analysis-output
+type: object
+additionalProperties: false
+required: [obstacles, mitigations, residual, acquisition]
+properties:
+  obstacles:
+    type: array
+    maxItems: 48
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, goal, condition, likelihood, consequence, premise, material]
+      properties:
+        id: {$ref: "common#/$defs/id"}
+        goal: {$ref: "common#/$defs/row"}
+        condition: {$ref: "common#/$defs/text"}
+        likelihood: {type: string, enum: [LOW, MEDIUM, HIGH]}
+        consequence: {$ref: "common#/$defs/text"}
+        premise: {$ref: "common#/$defs/premise"}
+        material: {type: boolean}
+  mitigations:
+    type: array
+    maxItems: 48
+    items:
+      type: object
+      additionalProperties: false
+      required: [obstacle, strategy, action, new_obligation]
+      properties:
+        obstacle: {$ref: "common#/$defs/id"}
+        strategy: {type: string, enum: [ELIMINATION, REDUCTION, TOLERANCE]}
+        action: {$ref: "common#/$defs/text"}
+        new_obligation: {$ref: "common#/$defs/note"}
+  residual:
+    type: array
+    maxItems: 48
+    items:
+      type: object
+      additionalProperties: false
+      required: [obstacle, risk, accepted_by_user]
+      properties:
+        obstacle: {$ref: "common#/$defs/id"}
+        risk: {$ref: "common#/$defs/text"}
+        accepted_by_user: {type: boolean}
+  acquisition: {$ref: "common#/$defs/acquisition"}

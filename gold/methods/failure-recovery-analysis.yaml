@@ -1,0 +1,38 @@
+id: failure-recovery-analysis
+version: 1.0.0
+status: CANDIDATE
+stage: G5
+execution: MODEL
+sources: [S07, S09]
+principles:
+  - {source: S07, principle: obstacle-generation}
+  - {source: S07, principle: resolution}
+  - {source: S09, principle: context-validation}
+required_modes: []
+activation_rule_id: persistent-mutation
+dependencies: [research-synthesis]
+inputs:
+  - {kind: contract, cardinality: one}
+  - {kind: evidence, cardinality: many}
+checks:
+  - {id: failure-modes-covered, subject: run, validator: recovery-v1, on_adverse: block}
+  - {id: recovery-specified, subject: run, validator: recovery-v1, on_adverse: block}
+outputs: [scenario, obligation, invariant]
+output_schema_id: failure-recovery-analysis-output
+evidence_policy: >-
+  Every persistent operation needs at least one failure mode with a detection and a
+  recovery action. Recovery actions become obligations that later verification can
+  check; invariants are candidate checks, not proofs.
+tradeoff_dimensions: [failure-exposure, detection-cost, recovery-complexity]
+validator_ids: [output-schema-v1, references-v1, recovery-v1]
+completion_rule_id: all-blocking-checks-satisfied
+exception_tags: []
+emits:
+  - {path: "operations[]", kind: scenario, origin: HYPOTHESIS, verification: STRUCTURE_VALIDATED, key: id, role: operation}
+  - {path: "failure_modes[]", kind: scenario, origin: HYPOTHESIS, verification: STRUCTURE_VALIDATED, key: id, role: failure_mode}
+  - {path: "recovery[]", kind: obligation, origin: HYPOTHESIS, verification: ATTRIBUTED, key: failure, role: recovery}
+  - {path: "invariants[]", kind: invariant, origin: HYPOTHESIS, verification: STRUCTURE_VALIDATED, key: id, role: invariant}
+limitation: >-
+  The method anticipates interruption, partial effects, repetition and concurrency as
+  recorded proposals. It runs no fault injection; a listed invariant is untested until
+  an executed check refers to it.

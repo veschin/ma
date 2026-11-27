@@ -1,0 +1,47 @@
+$id: ma://schemas/requirement-progression-output
+type: object
+additionalProperties: false
+required: [refinements, acceptance, scope, acquisition]
+properties:
+  refinements:
+    type: array
+    minItems: 1
+    maxItems: 64
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, text, parents, assumptions, kind]
+      properties:
+        id: {$ref: "common#/$defs/id"}
+        text: {$ref: "common#/$defs/text"}
+        parents:
+          type: array
+          minItems: 1
+          maxItems: 16
+          items: {type: string, minLength: 2, maxLength: 8, x-ref: "row:GRB"}
+        assumptions:
+          type: array
+          maxItems: 16
+          items: {$ref: "common#/$defs/assumption"}
+        kind: {type: string, enum: [FUNCTION, INTERFACE, DATA, BEHAVIOR]}
+  acceptance:
+    type: array
+    minItems: 1
+    maxItems: 48
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, row, criterion, verification]
+      properties:
+        id: {$ref: "common#/$defs/id"}
+        row: {type: string, minLength: 2, maxLength: 8, x-ref: "row:A"}
+        criterion: {$ref: "common#/$defs/text"}
+        verification: {type: string, enum: [EXECUTED_TEST, INSPECTION, DEMONSTRATION]}
+  scope:
+    type: object
+    additionalProperties: false
+    required: [in_scope, out_of_scope]
+    properties:
+      in_scope: {type: array, maxItems: 48, items: {$ref: "common#/$defs/text"}}
+      out_of_scope: {type: array, maxItems: 48, items: {$ref: "common#/$defs/text"}}
+  acquisition: {$ref: "common#/$defs/acquisition"}

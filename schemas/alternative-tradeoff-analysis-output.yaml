@@ -1,0 +1,81 @@
+$id: ma://schemas/alternative-tradeoff-analysis-output
+type: object
+additionalProperties: false
+required: [alternatives, matrix, tradeoffs, acquisition]
+properties:
+  alternatives:
+    type: array
+    minItems: 2
+    maxItems: 16
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, name, summary, status_quo, components]
+      properties:
+        id: {$ref: "common#/$defs/id"}
+        name: {$ref: "common#/$defs/short"}
+        summary: {$ref: "common#/$defs/text"}
+        status_quo: {type: boolean}
+        components:
+          type: array
+          maxItems: 24
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, parent, necessity, removal_effect]
+            properties:
+              name: {$ref: "common#/$defs/short"}
+              parent: {$ref: "common#/$defs/row"}
+              necessity: {$ref: "common#/$defs/text"}
+              removal_effect: {$ref: "common#/$defs/text"}
+  matrix:
+    type: object
+    additionalProperties: false
+    required: [alternatives]
+    properties:
+      alternatives:
+        type: array
+        minItems: 2
+        maxItems: 16
+        items:
+          type: object
+          additionalProperties: false
+          required: [alternative, constraints]
+          properties:
+            alternative: {$ref: "common#/$defs/id"}
+            constraints:
+              type: array
+              maxItems: 48
+              items:
+                type: object
+                additionalProperties: false
+                required: [constraint, comparison, note]
+                properties:
+                  constraint: {type: string, minLength: 2, maxLength: 8, x-ref: "row:RBA"}
+                  comparison:
+                    oneOf:
+                      - {type: "null"}
+                      - type: object
+                        additionalProperties: false
+                        required: [op, left, right]
+                        properties:
+                          op: {type: string, enum: [le, lt, ge, gt, eq]}
+                          left: {$ref: "common#/$defs/operand"}
+                          right: {$ref: "common#/$defs/operand"}
+                  note: {$ref: "common#/$defs/text"}
+  tradeoffs:
+    type: array
+    maxItems: 128
+    items:
+      type: object
+      additionalProperties: false
+      required: [alternative, preference, metric, note]
+      properties:
+        alternative: {$ref: "common#/$defs/id"}
+        preference: {$ref: "common#/$defs/row_p"}
+        metric:
+          oneOf:
+            - {type: "null"}
+            - {$ref: "common#/$defs/operand"}
+        note: {$ref: "common#/$defs/note"}
+  acquisition: {$ref: "common#/$defs/acquisition"}

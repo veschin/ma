@@ -1,0 +1,39 @@
+id: evidence-extraction
+version: 1.0.0
+status: CANDIDATE
+stage: G3
+execution: MODEL
+sources: [S02a]
+principles:
+  - {source: S02a, principle: search-protocol}
+  - {source: S02a, principle: synthesis}
+required_modes: [RESEARCH]
+activation_rule_id: mode-floor
+dependencies: [research-protocol]
+inputs:
+  - {kind: contract, cardinality: one}
+  - {kind: research_question, cardinality: many}
+  - {kind: source_search, cardinality: many}
+  - {kind: source, cardinality: many}
+checks:
+  - {id: sources-dispositioned, subject: source, validator: references-v1, on_adverse: block}
+  - {id: claims-verified, subject: source, validator: exact-excerpt-v1, on_adverse: block}
+  - {id: unknowns-material, subject: run, validator: output-schema-v1, on_adverse: block}
+outputs: [evidence, unknown, conflict]
+output_schema_id: evidence-extraction-output
+evidence_policy: >-
+  A quoted claim is accepted only when the excerpt matches the independently retrieved
+  source text byte for byte; that proves what the source says, not that it is true or
+  that the interpretation follows. Observations relayed by the session stay labelled as
+  relayed.
+tradeoff_dimensions: [evidence-strength, retrieval-cost]
+validator_ids: [output-schema-v1, references-v1, exact-excerpt-v1]
+completion_rule_id: all-blocking-checks-satisfied
+exception_tags: []
+emits:
+  - {path: "claims[]", kind: evidence, origin: SOURCE_EXTRACT, verification: EXACT_MATCH, key: id, role: claim}
+  - {path: "unknowns[]", kind: unknown, origin: HYPOTHESIS, verification: ATTRIBUTED, key: id, role: unknown}
+  - {path: "contradictions[]", kind: conflict, origin: HYPOTHESIS, verification: ATTRIBUTED, key: null, role: contradiction}
+limitation: >-
+  Mechanical matching covers the quotation only. Relevance and semantic support are
+  separate judgments; duplicates of one upstream publication are flagged, not merged.

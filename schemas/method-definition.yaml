@@ -1,0 +1,102 @@
+# Contract of one YAML method definition. Every field is required; nothing else is allowed.
+$id: ma://schemas/method-definition
+type: object
+additionalProperties: false
+required: [id, version, status, stage, execution, sources, principles, required_modes, activation_rule_id, dependencies, inputs, checks, outputs, output_schema_id, evidence_policy, tradeoff_dimensions, validator_ids, completion_rule_id, exception_tags, emits, limitation]
+properties:
+  id: {type: string, pattern: "^[a-z][a-z0-9-]{2,60}$"}
+  version: {type: string, pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"}
+  status: {type: string, enum: [CANDIDATE, APPROVED, DEPRECATED]}
+  stage: {type: string, enum: [G3, G4, G5, G6]}
+  execution: {type: string, enum: [MODEL, DETERMINISTIC]}
+  sources:
+    type: array
+    minItems: 1
+    maxItems: 16
+    items: {type: string, minLength: 1, maxLength: 16}
+  principles:
+    type: array
+    minItems: 1
+    maxItems: 24
+    items:
+      type: object
+      additionalProperties: false
+      required: [source, principle]
+      properties:
+        source: {type: string, minLength: 1, maxLength: 16}
+        principle: {type: string, minLength: 1, maxLength: 80}
+  required_modes:
+    type: array
+    maxItems: 3
+    uniqueItems: true
+    items: {type: string, enum: [RESEARCH, ANALYSIS, DEVELOPMENT]}
+  activation_rule_id: {type: string, minLength: 1, maxLength: 60}
+  dependencies:
+    type: array
+    maxItems: 16
+    uniqueItems: true
+    items: {type: string, minLength: 1, maxLength: 60}
+  inputs:
+    type: array
+    maxItems: 16
+    items:
+      type: object
+      additionalProperties: false
+      required: [kind, cardinality]
+      properties:
+        kind: {type: string, minLength: 1, maxLength: 60}
+        cardinality: {type: string, enum: [one, many]}
+  checks:
+    type: array
+    minItems: 1
+    maxItems: 16
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, subject, validator, on_adverse]
+      properties:
+        id: {type: string, pattern: "^[a-z][a-z0-9-]{1,60}$"}
+        subject: {type: string, enum: [run, question, source, artifact, acceptance_row]}
+        validator: {type: string, pattern: "^[a-z][a-z0-9-]{1,60}$"}
+        on_adverse: {type: string, enum: [block, investigate]}
+  outputs:
+    type: array
+    minItems: 1
+    maxItems: 24
+    items: {type: string, minLength: 1, maxLength: 60}
+  output_schema_id: {type: string, pattern: "^[a-z][a-z0-9-]{2,60}$"}
+  evidence_policy: {type: string, minLength: 1, maxLength: 1000}
+  tradeoff_dimensions:
+    type: array
+    minItems: 1
+    maxItems: 16
+    items: {type: string, minLength: 1, maxLength: 60}
+  validator_ids:
+    type: array
+    minItems: 1
+    maxItems: 16
+    uniqueItems: true
+    items: {type: string, minLength: 1, maxLength: 60}
+  completion_rule_id: {type: string, minLength: 1, maxLength: 60}
+  exception_tags:
+    type: array
+    maxItems: 16
+    uniqueItems: true
+    items: {type: string, minLength: 1, maxLength: 60}
+  emits:
+    type: array
+    maxItems: 16
+    items:
+      type: object
+      additionalProperties: false
+      required: [path, kind, origin, verification, key, role]
+      properties:
+        path: {type: string, minLength: 1, maxLength: 80}
+        kind:
+          type: string
+          enum: [goal, requirement, preference, domain_claim, assumption, hypothesis, evidence, research_question, source_search, alternative, tradeoff, decision, invariant, scenario, verification, unknown, calculation, conflict, obligation, obstacle]
+        origin: {type: string, enum: [USER_CONFIRMED, SOURCE_EXTRACT, OBSERVED, DERIVED, HYPOTHESIS]}
+        verification: {type: string, enum: [DECLARED, EXACT_MATCH, OBSERVED, RELAYED, DERIVED, STRUCTURE_VALIDATED, ATTRIBUTED]}
+        key: {type: [string, "null"], maxLength: 60}
+        role: {type: string, pattern: "^[a-z][a-z0-9_]{0,40}$"}
+  limitation: {type: string, minLength: 1, maxLength: 1500}

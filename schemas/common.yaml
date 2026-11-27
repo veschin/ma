@@ -1,0 +1,69 @@
+# Shared definitions for method output schemas. A definition with x-ref declares a
+# reference the runner resolves against current records or confirmed contract rows.
+$id: ma://schemas/common
+$defs:
+  text: {type: string, minLength: 1, maxLength: 2000}
+  note: {type: string, maxLength: 2000}
+  short: {type: string, minLength: 1, maxLength: 200}
+  number: {type: number}
+  row: {type: string, minLength: 2, maxLength: 8, x-ref: row}
+  row_p: {type: string, minLength: 2, maxLength: 8, x-ref: "row:P"}
+  record: {type: string, minLength: 1, maxLength: 160, x-ref: record}
+  record_or_null: {type: [string, "null"], maxLength: 160, x-ref: record}
+  question: {type: string, minLength: 1, maxLength: 160, x-ref: "record:research_question"}
+  question_or_null: {type: [string, "null"], maxLength: 160, x-ref: "record:research_question"}
+  source: {type: string, minLength: 1, maxLength: 160, x-ref: "record:source"}
+  search_or_null: {type: [string, "null"], maxLength: 160, x-ref: "record:source_search"}
+  evidence: {type: string, minLength: 1, maxLength: 160, x-ref: "record:evidence"}
+  assumption: {type: string, minLength: 1, maxLength: 160, x-ref: "record:assumption"}
+  artifact: {type: string, minLength: 1, maxLength: 260, x-ref: "record:artifact"}
+  verification: {type: string, minLength: 1, maxLength: 160, x-ref: "record:verification"}
+  id: {type: string, minLength: 1, maxLength: 60, pattern: "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$"}
+  premise: {type: [string, "null"], maxLength: 160, x-ref: record}
+  operand:
+    type: object
+    additionalProperties: false
+    required: [name, value, unit, premise, conditional, origin]
+    properties:
+      name: {$ref: "common#/$defs/short"}
+      value:
+        oneOf:
+          - {$ref: "common#/$defs/number"}
+          - {type: array, minItems: 2, maxItems: 2, items: {$ref: "common#/$defs/number"}}
+      unit: {type: string, minLength: 1, maxLength: 60}
+      premise: {$ref: "common#/$defs/premise"}
+      conditional: {type: boolean}
+      origin: {type: string, enum: [MEASURED, STATED, ESTIMATED]}
+  prerequisite:
+    type: string
+    enum: [available, artifact, owner-permission]
+    description: >-
+      Use available only for read-only evidence that can be obtained now. Use artifact
+      for a check of a deliverable not yet built. Use owner-permission whenever the
+      action needs separate explicit permission, even if it also needs the artifact.
+  acquisition:
+    type: array
+    maxItems: 16
+    items:
+      type: object
+      additionalProperties: false
+      required: [kind, target, reason]
+      properties:
+        prerequisite: {$ref: "common#/$defs/prerequisite"}
+        kind: {type: string, enum: [SEARCH, READ, INSPECT, PROBE]}
+        target: {type: string, minLength: 1, maxLength: 1000}
+        question: {type: [string, "null"], maxLength: 160, x-ref: "record:research_question"}
+        reason: {type: string, minLength: 1, maxLength: 1000}
+      if:
+        properties:
+          kind: {const: PROBE}
+      then:
+        required: [prerequisite]
+  locator:
+    type: object
+    additionalProperties: false
+    required: [first, last, excerpt]
+    properties:
+      first: {type: integer, minimum: 1}
+      last: {type: integer, minimum: 1}
+      excerpt: {type: string, minLength: 1, maxLength: 1500}

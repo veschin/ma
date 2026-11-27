@@ -1,0 +1,50 @@
+{
+  "request": "Compare two example policies in measurements.txt. Use only the fixture. Do not browse or write files. Check storage and retention. Recommend a feasible option. Return the comparison and recommendation.",
+  "proposal": {
+    "mode": "ANALYSIS",
+    "mode_reason": "The task requests a recommendation, not a change.",
+    "rows": [
+      {"text": "Compare two example policies in measurements.txt.", "origin": "EXPLICIT", "prefix": "C"},
+      {"text": "Use only the fixture.", "origin": "EXPLICIT", "prefix": "R", "modality": "REQUIRED"},
+      {"text": "Do not browse or write files.", "origin": "EXPLICIT", "prefix": "R", "modality": "FORBIDDEN"},
+      {"text": "Check storage and retention.", "origin": "EXPLICIT", "prefix": "I", "modality": "REQUIRED"},
+      {"text": "Recommend a feasible option.", "origin": "EXPLICIT", "prefix": "D", "modality": "DELEGATED"},
+      {"text": "Return the comparison and recommendation.", "origin": "EXPLICIT", "prefix": "A"},
+      {"text": "Name the evidence supporting each comparison.", "origin": "PROPOSED", "prefix": "A"}
+    ],
+    "questions": [],
+    "exclusions": [
+      {"rule": "persistent-mutation", "reason": "The task forbids writes."},
+      {"rule": "human-interaction", "reason": "The result is a report."},
+      {"rule": "specification-output", "reason": "The result compares existing policies."}
+    ],
+    "applicability": [
+      {"rule": "material-decision", "value": "TRUE", "reason": "Select a feasible option.", "premise": 4, "material": true},
+      {"rule": "quantitative-question", "value": "TRUE", "reason": "Compare both numerical limits.", "premise": 3, "material": true},
+      {"rule": "goal-obstacle", "value": "TRUE", "reason": "An option can exceed a limit.", "premise": 3, "material": true},
+      {"rule": "persistent-mutation", "value": "UNKNOWN", "reason": "No change is requested.", "premise": null, "material": false},
+      {"rule": "human-interaction", "value": "UNKNOWN", "reason": "No interface is requested.", "premise": null, "material": false},
+      {"rule": "specification-output", "value": "UNKNOWN", "reason": "No specification is requested.", "premise": null, "material": false}
+    ]
+  },
+  "jev": "Consult (choice): DEVELOPMENT - Synthetic disagreement for this fixture. (confidence 0.71).\nJev result: result-1\n",
+  "protocol_checks": {
+    "search-plan": {"proposed": "SATISFIED", "rationale": "The plan names one local file and one read."},
+    "questions-defined": {"proposed": "SATISFIED", "rationale": "The question identifies the required comparisons."},
+    "questions-trace-contract": {"proposed": "SATISFIED", "rationale": "The question cites the goal, constraints, and result."}
+  },
+  "methods": {
+    "instance/research-protocol": {
+      "axes": ["Storage capacity", "Minimum retention", "Feasibility"],
+      "stop": {"when": "Stop after reading the named fixture once.", "max_searches_per_question": 1},
+      "scope": {"time": "As specified in the fixture.", "versions": "Two example policies.", "environment": "Read-only local inspection."},
+      "exclude": ["Internet sources and live system data."],
+      "include": ["The two policies and their comparison limits."],
+      "searches": [{"id": "S1", "query": "Read measurements.txt for the policies and limits.", "route": "local-inspection", "question": "Q1", "rationale": "The contract names this file as the only source."}],
+      "questions": [{"id": "Q1", "text": "Which policy meets both limits?", "serves": ["G1", "C1", "I1", "D1", "A1"], "material": true, "resolved_when": "The recorded evidence establishes whether both limits hold for each policy.", "evidence_needed": "Each option's storage and retention, and both limits."}],
+      "acquisition": [{"kind": "READ", "reason": "Read the policy data and limits.", "target": "./measurements.txt", "question": "Q1"}],
+      "source_classes": [{"id": "fixture", "kind": "other", "role": "Local synthetic input data."}],
+      "revision_reason": ""
+    }
+  }
+}

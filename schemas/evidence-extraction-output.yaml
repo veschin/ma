@@ -1,0 +1,65 @@
+$id: ma://schemas/evidence-extraction-output
+type: object
+additionalProperties: false
+required: [sources, claims, unknowns, contradictions, acquisition]
+properties:
+  sources:
+    type: array
+    maxItems: 64
+    items:
+      type: object
+      additionalProperties: false
+      required: [source, search, disposition, reason]
+      properties:
+        source: {$ref: "common#/$defs/source"}
+        search: {$ref: "common#/$defs/search_or_null"}
+        disposition: {type: string, enum: [INCLUDED, IRRELEVANT, DUPLICATE, UNREADABLE]}
+        reason: {$ref: "common#/$defs/text"}
+  claims:
+    type: array
+    maxItems: 96
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, question, kind, source, locator, action, text, scope, material]
+      properties:
+        id: {$ref: "common#/$defs/id"}
+        question: {$ref: "common#/$defs/question_or_null"}
+        kind: {type: string, enum: [SOURCE_EXTRACT, OBSERVED]}
+        source: {$ref: "common#/$defs/record_or_null"}
+        locator:
+          oneOf:
+            - {type: "null"}
+            - {$ref: "common#/$defs/locator"}
+        action: {$ref: "common#/$defs/note"}
+        text: {$ref: "common#/$defs/text"}
+        scope: {$ref: "common#/$defs/text"}
+        material: {type: boolean}
+  unknowns:
+    type: array
+    maxItems: 32
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, question, text, material, impact]
+      properties:
+        id: {$ref: "common#/$defs/id"}
+        question: {$ref: "common#/$defs/question_or_null"}
+        text: {$ref: "common#/$defs/text"}
+        material: {type: boolean}
+        impact: {$ref: "common#/$defs/text"}
+  contradictions:
+    type: array
+    maxItems: 32
+    items:
+      type: object
+      additionalProperties: false
+      required: [between, note]
+      properties:
+        between:
+          type: array
+          minItems: 2
+          maxItems: 8
+          items: {$ref: "common#/$defs/evidence"}
+        note: {$ref: "common#/$defs/text"}
+  acquisition: {$ref: "common#/$defs/acquisition"}

@@ -1,0 +1,63 @@
+$id: ma://schemas/research-synthesis-output
+type: object
+additionalProperties: false
+required: [conclusions, conflicts, counter_evidence, coverage, acquisition]
+properties:
+  conclusions:
+    type: array
+    maxItems: 24
+    items:
+      type: object
+      additionalProperties: false
+      required: [question, status, text, claims, confidence, limits]
+      properties:
+        question: {$ref: "common#/$defs/question"}
+        status: {type: string, enum: [ANSWERED, GAP]}
+        text: {$ref: "common#/$defs/text"}
+        claims:
+          type: array
+          maxItems: 48
+          items: {$ref: "common#/$defs/evidence"}
+        confidence: {type: string, enum: [HIGH, MEDIUM, LOW]}
+        limits: {$ref: "common#/$defs/note"}
+  conflicts:
+    type: array
+    maxItems: 32
+    items:
+      type: object
+      additionalProperties: false
+      required: [between, note, status, explanation]
+      properties:
+        between:
+          type: array
+          minItems: 2
+          maxItems: 8
+          items: {$ref: "common#/$defs/evidence"}
+        note: {$ref: "common#/$defs/text"}
+        status: {type: string, enum: [UNRESOLVED, EXPLAINED]}
+        explanation: {$ref: "common#/$defs/note"}
+  counter_evidence:
+    type: array
+    maxItems: 32
+    items:
+      type: object
+      additionalProperties: false
+      required: [assumption, claims, found, note]
+      properties:
+        assumption: {$ref: "common#/$defs/text"}
+        claims:
+          type: array
+          maxItems: 24
+          items: {$ref: "common#/$defs/evidence"}
+        found: {type: boolean}
+        note: {$ref: "common#/$defs/note"}
+  coverage:
+    type: object
+    additionalProperties: false
+    required: [limits]
+    properties:
+      limits:
+        type: array
+        maxItems: 24
+        items: {$ref: "common#/$defs/text"}
+  acquisition: {$ref: "common#/$defs/acquisition"}

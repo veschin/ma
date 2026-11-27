@@ -1,0 +1,38 @@
+id: obstacle-analysis
+version: 1.0.0
+status: CANDIDATE
+stage: G5
+execution: MODEL
+sources: [S07]
+principles:
+  - {source: S07, principle: obstacle}
+  - {source: S07, principle: obstacle-generation}
+  - {source: S07, principle: resolution}
+  - {source: S07, principle: iteration}
+required_modes: []
+activation_rule_id: goal-obstacle
+dependencies: [research-synthesis]
+inputs:
+  - {kind: contract, cardinality: one}
+  - {kind: evidence, cardinality: many}
+  - {kind: assumption, cardinality: many}
+checks:
+  - {id: obstacles-identified, subject: run, validator: obstacles-v1, on_adverse: block}
+  - {id: mitigations-or-residual, subject: run, validator: obstacles-v1, on_adverse: block}
+outputs: [obstacle, obligation]
+output_schema_id: obstacle-analysis-output
+evidence_policy: >-
+  Every obstacle names the goal it obstructs. A material obstacle needs a mitigation
+  with its follow-up obligation, or a residual risk that only the user may accept.
+tradeoff_dimensions: [likelihood, consequence, mitigation-cost]
+validator_ids: [output-schema-v1, references-v1, obstacles-v1]
+completion_rule_id: all-blocking-checks-satisfied
+exception_tags: []
+emits:
+  - {path: "obstacles[]", kind: obstacle, origin: HYPOTHESIS, verification: STRUCTURE_VALIDATED, key: id, role: obstacle}
+  - {path: "mitigations[]", kind: obligation, origin: HYPOTHESIS, verification: ATTRIBUTED, key: obstacle, role: mitigation}
+  - {path: "residual[]", kind: obstacle, origin: HYPOTHESIS, verification: ATTRIBUTED, key: obstacle, role: residual_risk}
+limitation: >-
+  Obstacles are proposed from the goal and the retrieved domain facts; the formal
+  obstruction calculus of the source (obstacle and domain theory entailing the negation
+  of the goal) is not implemented and its completeness is relative to what is known.

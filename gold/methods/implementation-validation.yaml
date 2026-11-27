@@ -1,0 +1,37 @@
+id: implementation-validation
+version: 1.0.0
+status: CANDIDATE
+stage: G6
+execution: MODEL
+sources: [S09, S10]
+principles:
+  - {source: S09, principle: context-validation}
+  - {source: S10, principle: verifiability}
+  - {source: S10, principle: necessity}
+required_modes: [DEVELOPMENT]
+activation_rule_id: mode-floor
+dependencies: [requirement-progression]
+inputs:
+  - {kind: contract, cardinality: one}
+  - {kind: requirement, cardinality: many}
+  - {kind: artifact, cardinality: many}
+  - {kind: verification, cardinality: many}
+checks:
+  - {id: changes-minimal-and-traced, subject: artifact, validator: necessity-v1, on_adverse: block}
+  - {id: acceptance-executed, subject: acceptance_row, validator: implementation-v1, on_adverse: block}
+outputs: [decision]
+output_schema_id: implementation-validation-output
+evidence_policy: >-
+  A change exists only as a recorded artifact with its digest. An acceptance row is
+  met only by a passing executed check recorded by the runner for this run, on the
+  artifact bytes that exist now; a plan, a relayed exit status or a stale pass does not
+  count.
+tradeoff_dimensions: [change-size, acceptance-coverage, regression-risk]
+validator_ids: [output-schema-v1, references-v1, necessity-v1, implementation-v1]
+completion_rule_id: all-blocking-checks-satisfied
+exception_tags: []
+emits: []
+limitation: >-
+  Necessity is recorded as a stated parent requirement and a stated consequence of
+  removal; a traceability edge shows intent alignment, not proof that a component is
+  necessary. Regressions not run are reported as not run.

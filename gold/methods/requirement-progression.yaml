@@ -1,0 +1,39 @@
+id: requirement-progression
+version: 1.1.0
+status: CANDIDATE
+stage: G5
+execution: MODEL
+sources: [S06, S10]
+principles:
+  - {source: S06, principle: progression}
+  - {source: S06, principle: retained-assumptions}
+  - {source: S06, principle: traceability}
+  - {source: S10, principle: checklist-attributes}
+required_modes: [DEVELOPMENT]
+activation_rule_id: specification-output
+dependencies: [constraint-preference-analysis]
+inputs:
+  - {kind: contract, cardinality: one}
+  - {kind: assumption, cardinality: many}
+  - {kind: alternative, cardinality: many}
+  - {kind: decision, cardinality: many}
+checks:
+  - {id: refinements-traced, subject: run, validator: progression-v1, on_adverse: block}
+  - {id: acceptance-criteria, subject: run, validator: progression-v1, on_adverse: block}
+outputs: [requirement, verification]
+output_schema_id: requirement-progression-output
+evidence_policy: >-
+  Every confirmed outcome and required behavior has a refinement. Refinements cite
+  their confirmed goal, requirement or behavior and the assumptions they retain.
+  Every acceptance row gets at least one criterion and verification method; a
+  criterion is a plan until an executed record refers to it.
+tradeoff_dimensions: [traceability, abstraction-level, verification-cost]
+validator_ids: [output-schema-v1, references-v1, progression-v1]
+completion_rule_id: all-blocking-checks-satisfied
+exception_tags: []
+emits:
+  - {path: "refinements[]", kind: requirement, origin: HYPOTHESIS, verification: STRUCTURE_VALIDATED, key: id, role: refinement}
+  - {path: "acceptance[]", kind: verification, origin: HYPOTHESIS, verification: STRUCTURE_VALIDATED, key: id, role: acceptance_criterion}
+limitation: >-
+  Records the trail from goals to refinements and the assumptions kept along it. It
+  does not derive a machine specification formally and proves no correctness argument.

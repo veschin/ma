@@ -1,0 +1,77 @@
+$id: ma://schemas/constraint-preference-analysis-output
+type: object
+additionalProperties: false
+required: [hard, soft, priorities, conflicts, delegations, acquisition]
+properties:
+  hard:
+    type: array
+    maxItems: 48
+    items:
+      type: object
+      additionalProperties: false
+      required: [ref, operationalization]
+      properties:
+        ref: {type: string, minLength: 2, maxLength: 8, x-ref: "row:RBA"}
+        operationalization: {$ref: "common#/$defs/text"}
+  soft:
+    type: array
+    maxItems: 24
+    items:
+      type: object
+      additionalProperties: false
+      required: [ref, original, measures]
+      properties:
+        ref: {$ref: "common#/$defs/row_p"}
+        original: {$ref: "common#/$defs/text"}
+        measures:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, kind, note]
+            properties:
+              name: {$ref: "common#/$defs/short"}
+              kind: {type: string, enum: [METRIC, HEURISTIC, JUDGMENT]}
+              note: {$ref: "common#/$defs/note"}
+  priorities:
+    type: array
+    maxItems: 40
+    items:
+      type: object
+      additionalProperties: false
+      required: [higher, lower, basis]
+      properties:
+        higher: {$ref: "common#/$defs/row_p"}
+        lower: {$ref: "common#/$defs/row_p"}
+        basis: {$ref: "common#/$defs/text"}
+  conflicts:
+    type: array
+    maxItems: 24
+    items:
+      type: object
+      additionalProperties: false
+      required: [between, note, status, needs_user]
+      properties:
+        between:
+          type: array
+          minItems: 2
+          maxItems: 8
+          items: {$ref: "common#/$defs/row"}
+        note: {$ref: "common#/$defs/text"}
+        status:
+          type: string
+          enum: [POTENTIAL, UNRESOLVED]
+          description: POTENTIAL is a suspected incompatibility; UNRESOLVED is an established conflict that still needs resolution.
+        needs_user: {type: boolean}
+  delegations:
+    type: array
+    maxItems: 24
+    items:
+      type: object
+      additionalProperties: false
+      required: [ref, scope]
+      properties:
+        ref: {type: string, minLength: 2, maxLength: 8, x-ref: "row:D"}
+        scope: {$ref: "common#/$defs/text"}
+  acquisition: {$ref: "common#/$defs/acquisition"}

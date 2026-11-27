@@ -1,0 +1,62 @@
+# One authoritative declarative policy: stages, finite budgets and the allowlists of
+# executable validator, operation and completion IDs. SKILL.md points here and repeats
+# none of it; Prolog holds the inference rules; Python holds the mechanics.
+version: 1
+stages:
+  - {id: G0, name: Bootstrap,  modes: [RESEARCH, ANALYSIS, DEVELOPMENT]}
+  - {id: G1, name: Intake,     modes: [RESEARCH, ANALYSIS, DEVELOPMENT]}
+  - {id: G2, name: Compose,    modes: [RESEARCH, ANALYSIS, DEVELOPMENT]}
+  - {id: G3, name: Acquire,    modes: [RESEARCH, ANALYSIS, DEVELOPMENT]}
+  - {id: G4, name: Derive,     modes: [RESEARCH, ANALYSIS, DEVELOPMENT]}
+  - {id: G5, name: Analyze,    modes: [ANALYSIS, DEVELOPMENT]}
+  - {id: G6, name: Materialize, modes: [DEVELOPMENT]}
+  - {id: G7, name: Verify,     modes: [RESEARCH, ANALYSIS, DEVELOPMENT]}
+  - {id: G8, name: Deliver,    modes: [RESEARCH, ANALYSIS, DEVELOPMENT]}
+policy:
+  # Conservative defaults. Exhaustion ends leasing; it never waives a hard requirement.
+  max_rounds: 40
+  max_job_attempts: 3
+  max_elapsed_seconds: 1800
+  max_source_retrievals: 24
+  max_workers: 3
+  lease_seconds: 300
+  max_model_calls: 40
+  max_model_cost_usd: 3.0
+  max_jev_orders: 16
+  max_business_questions: 3
+  max_claims_for_semantic_review: 8
+  model_call_timeout_seconds: 150
+  model_answer_format: json
+chatgpt:
+  model: openai-codex/gpt-6.2-sol
+  thinking: medium
+  intake_thinking: low
+validators:
+  - output-schema-v1
+  - references-v1
+  - exact-excerpt-v1
+  - search-plan-v1
+  - question-coverage-v1
+  - framing-v1
+  - constraints-v1
+  - constraint-matrix-v1
+  - necessity-v1
+  - calculation-v1
+  - obstacles-v1
+  - recovery-v1
+  - usability-v1
+  - progression-v1
+  - implementation-v1
+operations:
+  # Session work orders: executed with OMP tools by the session agent and recorded.
+  - {id: SEARCH,   kind: SESSION, records: search,  description: Run one web search and record its candidates.}
+  - {id: READ,     kind: SESSION, records: read,    description: Read one document the runner could not retrieve and record its text.}
+  - {id: INSPECT,  kind: SESSION, records: probe,   description: Inspect local material and record the observed facts.}
+  - {id: PROBE,    kind: SESSION, records: probe,   description: Run one read-only command and record its output.}
+  - {id: IMPLEMENT, kind: SESSION, records: artifact, description: Create or modify the authorized artifacts, then record them.}
+  - {id: TEST,     kind: SESSION, records: test,    description: Execute acceptance checks through the runner.}
+  - {id: QUESTION, kind: SESSION, records: answer,  description: Ask the owner one material business question.}
+  - {id: JUDGE,    kind: JEV,     records: jev,     description: Run the mounted Jev command and pipe its output to the runner.}
+completion_rules:
+  - id: all-blocking-checks-satisfied
+    meaning: A method instance is complete when every check of the method is SATISFIED under the runner's validation, not the model's proposal.

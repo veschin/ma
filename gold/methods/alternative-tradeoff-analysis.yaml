@@ -1,0 +1,45 @@
+id: alternative-tradeoff-analysis
+version: 1.1.0
+status: CANDIDATE
+stage: G5
+execution: MODEL
+sources: [S08, S09, S10]
+principles:
+  - {source: S08, principle: contribution}
+  - {source: S08, principle: conflict}
+  - {source: S09, principle: design-cycle}
+  - {source: S10, principle: necessity}
+required_modes: []
+activation_rule_id: material-decision
+dependencies: [constraint-preference-analysis]
+inputs:
+  - {kind: contract, cardinality: one}
+  - {kind: alternative, cardinality: many}
+  - {kind: preference, cardinality: many}
+  - {kind: assumption, cardinality: many}
+checks:
+  - {id: alternatives-feasible, subject: run, validator: constraint-matrix-v1, on_adverse: block}
+  - {id: components-necessary, subject: run, validator: necessity-v1, on_adverse: block}
+  - {id: tradeoffs-complete, subject: run, validator: constraint-matrix-v1, on_adverse: block}
+  - {id: frontier-computed, subject: run, validator: constraint-matrix-v1, on_adverse: block}
+outputs: [alternative, tradeoff, decision]
+output_schema_id: alternative-tradeoff-analysis-output
+evidence_policy: >-
+  Supply a comparison or null for every required or forbidden R/B row, and any
+  A row expressed as a numeric bound. The right premise is the confirmed row
+  "Field <= 50 GB" (with the actual field, operator, value and unit). The left
+  premise must contain one exact observation in the form "Candidate name :: Field
+  = 30 GB". Never reformat source text to obtain a match. Use the same format for
+  metrics, with explicit confirmed "Minimize Field" or "Maximize Field" preferences.
+  Leave unclear comparisons null. No hard constraint can be closed by prose.
+tradeoff_dimensions: [hard-constraint-compliance, confirmed-priorities, component-count]
+validator_ids: [output-schema-v1, references-v1, constraint-matrix-v1, necessity-v1]
+completion_rule_id: all-blocking-checks-satisfied
+exception_tags: []
+emits:
+  - {path: "alternatives[]", kind: alternative, origin: HYPOTHESIS, verification: STRUCTURE_VALIDATED, key: id, role: candidate}
+  - {path: "tradeoffs[]", kind: tradeoff, origin: HYPOTHESIS, verification: STRUCTURE_VALIDATED, key: null, role: tradeoff_cell}
+limitation: >-
+  Feasibility and the undominated set are relative to the supplied candidates and
+  the checked literal premises. Source applicability or truth is not established
+  by computing the comparison. Other constraints remain unconfirmed.

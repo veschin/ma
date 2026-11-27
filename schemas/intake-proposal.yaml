@@ -1,0 +1,65 @@
+# Answer of the ChatGPT intake call. Everything here is a proposal: the runner keeps a
+# row as EXPLICIT only when its text is a verbatim span of the owner's request.
+$id: ma://schemas/intake-proposal
+type: object
+additionalProperties: false
+required: [mode, mode_reason, rows, questions, exclusions, applicability]
+properties:
+  mode: {type: string, enum: [RESEARCH, ANALYSIS, DEVELOPMENT, UNSUPPORTED]}
+  mode_reason: {$ref: "common#/$defs/text"}
+  rows:
+    type: array
+    maxItems: 40
+    items:
+      type: object
+      additionalProperties: false
+      required: [prefix, origin, text]
+      properties:
+        prefix: {type: string, enum: [G, C, R, P, D, A, Q, I, B]}
+        origin: {type: string, enum: [EXPLICIT, PROPOSED, UNKNOWN]}
+        modality:
+          type: [string, "null"]
+          enum: [REQUIRED, PREFERRED, FORBIDDEN, DELEGATED, NOT_APPLICABLE, UNKNOWN, null]
+        text: {$ref: "common#/$defs/text"}
+  questions:
+    type: array
+    maxItems: 8
+    items:
+      type: object
+      additionalProperties: false
+      required: [prefix, text, options]
+      properties:
+        prefix: {type: string, enum: [G, R, P, D, B]}
+        text: {$ref: "common#/$defs/text"}
+        options:
+          type: array
+          minItems: 2
+          maxItems: 6
+          items: {$ref: "common#/$defs/short"}
+  exclusions:
+    type: array
+    maxItems: 6
+    items:
+      type: object
+      additionalProperties: false
+      required: [rule, reason]
+      properties:
+        rule:
+          type: string
+          enum: [material-decision, quantitative-question, goal-obstacle, persistent-mutation, human-interaction, specification-output]
+        reason: {$ref: "common#/$defs/text"}
+  applicability:
+    type: array
+    maxItems: 6
+    items:
+      type: object
+      additionalProperties: false
+      required: [rule, value, premise, material, reason]
+      properties:
+        rule:
+          type: string
+          enum: [material-decision, quantitative-question, goal-obstacle, persistent-mutation, human-interaction, specification-output]
+        value: {type: string, enum: ["TRUE", "UNKNOWN"]}
+        premise: {type: [integer, "null"], minimum: 0, maximum: 39}
+        material: {type: boolean}
+        reason: {$ref: "common#/$defs/text"}

@@ -1,0 +1,62 @@
+$id: ma://schemas/problem-framing-output
+type: object
+additionalProperties: false
+required: [problem, goals, domain_facts, assumptions, approaches, open_questions, acquisition]
+properties:
+  problem:
+    type: object
+    additionalProperties: false
+    required: [statement, beneficiary, environment_boundary, solution_interface]
+    properties:
+      statement: {$ref: "common#/$defs/text"}
+      beneficiary: {$ref: "common#/$defs/text"}
+      environment_boundary: {$ref: "common#/$defs/text"}
+      solution_interface: {$ref: "common#/$defs/text"}
+  goals:
+    type: array
+    minItems: 1
+    maxItems: 24
+    items:
+      type: object
+      additionalProperties: false
+      required: [ref, note]
+      properties:
+        ref: {type: string, minLength: 2, maxLength: 8, x-ref: "row:GI"}
+        note: {$ref: "common#/$defs/note"}
+  domain_facts:
+    type: array
+    maxItems: 48
+    items:
+      type: object
+      additionalProperties: false
+      required: [ref, note]
+      properties:
+        ref: {$ref: "common#/$defs/record"}
+        note: {$ref: "common#/$defs/note"}
+  assumptions:
+    type: array
+    maxItems: 32
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, text, premise, origin, material]
+      properties:
+        id: {$ref: "common#/$defs/id"}
+        text: {$ref: "common#/$defs/text"}
+        premise: {$ref: "common#/$defs/premise"}
+        origin: {type: string, enum: [STATED, INFERRED]}
+        material: {type: boolean}
+  approaches:
+    type: array
+    minItems: 1
+    maxItems: 16
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, name, summary]
+      properties:
+        id: {$ref: "common#/$defs/id"}
+        name: {$ref: "common#/$defs/short"}
+        summary: {$ref: "common#/$defs/text"}
+  open_questions: {type: array, maxItems: 16, items: {$ref: "common#/$defs/text"}}
+  acquisition: {$ref: "common#/$defs/acquisition"}

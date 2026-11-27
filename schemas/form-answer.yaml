@@ -1,0 +1,18 @@
+# Payload of `ma intake` and `ma confirm`: the answer of the OMP ask tool, relayed by the
+# session agent. There is deliberately no "approved" field; approval is the value of the
+# confirm control inside the answer and is bound to the digest of the displayed revision.
+$id: ma://schemas/form-answer
+type: object
+additionalProperties: false
+required: [answer, base_revision]
+properties:
+  answer:
+    type: object
+    additionalProperties: true
+    required: [digest]
+    properties:
+      confirm: {type: string, enum: ["yes"]}
+      reject: {type: string, enum: ["yes"]}
+      digest: {type: string, pattern: "^[0-9a-f]{64}$"}
+  base_revision: {type: integer, minimum: 0}
+  note: {type: string, maxLength: 2000}

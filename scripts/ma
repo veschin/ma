@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Entry point of the metacognitive-autonomy runner. JSON on stdout, diagnostics on stderr.
+set -uo pipefail
+DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+ENV_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/metacognitive-autonomy/env"
+if [ -r "$ENV_FILE" ]; then set -a; . "$ENV_FILE"; set +a; fi
+if [ ! -x "$DIR/../.venv/bin/python" ]; then
+  printf '{"ok":false,"code":"ENVIRONMENT_MISSING","run_id":null,"revision":null,"data":{"reason":"The package virtual environment is missing; run scripts/bootstrap"}}\n'
+  exit 1
+fi
+PYTHONPATH="$DIR${PYTHONPATH:+:$PYTHONPATH}" exec "$DIR/../.venv/bin/python" -m autonomy "$@"

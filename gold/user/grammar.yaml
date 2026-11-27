@@ -1,0 +1,74 @@
+# Canonical definition of the three Human Gold task-contract forms.
+# gold/user/*.md are rendered from this file and must stay byte-identical to render(mode, []).
+version: 1
+title_key: title
+modes: [RESEARCH, ANALYSIS, DEVELOPMENT]
+mode_inheritance:
+  DEVELOPMENT: ANALYSIS
+  ANALYSIS: RESEARCH
+modalities: [REQUIRED, PREFERRED, FORBIDDEN, DELEGATED, UNKNOWN, NOT_APPLICABLE]
+# Modalities a person may choose for a constraint row; UNKNOWN is never offered because
+# an unresolved business choice cannot be confirmed as a delegation or a prohibition.
+selectable_modalities: [REQUIRED, PREFERRED, FORBIDDEN, DELEGATED, NOT_APPLICABLE]
+origins: [EXPLICIT, PROPOSED, NEEDS_CHOICE, UNKNOWN, USER_EDITED]
+max_text: 2000
+sections:
+  - {prefix: G, modes: [RESEARCH, ANALYSIS, DEVELOPMENT], modality: none,     min_rows: 1, kind: goal,          role: outcome}
+  - {prefix: C, modes: [RESEARCH, ANALYSIS, DEVELOPMENT], modality: none,     min_rows: 0, kind: domain_claim,  role: context}
+  - {prefix: R, modes: [RESEARCH, ANALYSIS, DEVELOPMENT], modality: required, min_rows: 0, kind: requirement,   role: boundary}
+  - {prefix: P, modes: [RESEARCH, ANALYSIS, DEVELOPMENT], modality: required, min_rows: 0, kind: preference,    role: priority}
+  - {prefix: D, modes: [RESEARCH, ANALYSIS, DEVELOPMENT], modality: required, min_rows: 0, kind: requirement,   role: delegation}
+  - {prefix: A, modes: [RESEARCH, ANALYSIS, DEVELOPMENT], modality: none,     min_rows: 1, kind: requirement,   role: acceptance}
+  - {prefix: Q, modes: [RESEARCH, ANALYSIS, DEVELOPMENT], modality: optional, min_rows: 0, kind: research_question, role: question}
+  - {prefix: I, modes: [ANALYSIS, DEVELOPMENT],           modality: optional, min_rows: 0, kind: goal,          role: analytical}
+  - {prefix: B, modes: [DEVELOPMENT],                     modality: required, min_rows: 1, kind: requirement,   role: change_scope}
+locales:
+  en:
+    title: Task contract
+    headings:
+      G: Outcome
+      C: Context
+      R: Boundaries
+      P: Priorities
+      D: Delegation
+      A: Deliverable and acceptance
+      Q: Research questions
+      I: Analytical inputs
+      B: Development behavior
+  ru:
+    title: Условия задачи
+    headings:
+      G: Желаемый результат
+      C: Контекст
+      R: Границы
+      P: Приоритеты
+      D: Делегирование
+      A: Результат и приёмка
+      Q: Вопросы исследования
+      I: Вопрос анализа и исходные данные
+      B: Требования к изменению
+ui:
+  en:
+    review: "Check the task contract. Each row is one condition; edit the text or the modality if a row is wrong."
+    digest: "Revision digest (SHA-256)"
+    mode: "Mode"
+    new_rows: "Add rows, one per line: PREFIX [MODALITY]: text (for example R3 [FORBIDDEN]: Do not touch the database)"
+    remove_hint: "Clear a row's text to remove it. Clearing an explicit row from your request asks for a second confirmation."
+    confirm: "I confirm this exact revision"
+    reject: "Reject the contract and stop"
+    declined: "The contract was not confirmed."
+    need_outcome: "State the desired outcome of the task."
+    need_acceptance: "State the deliverable and how it will be accepted."
+    need_change_scope: "State what may be created or changed and what must stay untouched."
+  ru:
+    review: "Проверьте условия задачи. Каждая строка - одно условие; исправьте текст или модальность, если строка неверна."
+    digest: "Отпечаток редакции (SHA-256)"
+    mode: "Режим"
+    new_rows: "Добавить строки, по одной в строке: ПРЕФИКС [МОДАЛЬНОСТЬ]: текст (например R3 [FORBIDDEN]: Не трогать базу данных)"
+    remove_hint: "Очистите текст строки, чтобы удалить её. Удаление строки из вашего запроса потребует второго подтверждения."
+    confirm: "Подтверждаю именно эту редакцию"
+    reject: "Отклонить условия и остановить"
+    declined: "Условия задачи не подтверждены."
+    need_outcome: "Укажите желаемый результат задачи."
+    need_acceptance: "Укажите результат и способ его приёмки."
+    need_change_scope: "Укажите, что можно создать или изменить и что должно остаться нетронутым."

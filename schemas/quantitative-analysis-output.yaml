@@ -1,0 +1,35 @@
+$id: ma://schemas/quantitative-analysis-output
+type: object
+additionalProperties: false
+required: [question, formula, inputs, interpretation, limits, acquisition]
+properties:
+  question:
+    type: object
+    additionalProperties: false
+    required: [text, ref]
+    properties:
+      text: {$ref: "common#/$defs/text"}
+      ref:
+        type: [string, "null"]
+        maxLength: 160
+        x-ref: "row:GIA"
+  formula:
+    type: object
+    additionalProperties: false
+    required: [status, operation, note]
+    properties:
+      status: {type: string, enum: [ESTABLISHED, MISSING]}
+      operation:
+        type: [string, "null"]
+        enum: [sum, difference, product, ratio, null]
+      note: {$ref: "common#/$defs/note"}
+  inputs:
+    type: array
+    maxItems: 16
+    items: {$ref: "common#/$defs/operand"}
+  interpretation: {$ref: "common#/$defs/text"}
+  limits:
+    type: array
+    maxItems: 24
+    items: {$ref: "common#/$defs/text"}
+  acquisition: {$ref: "common#/$defs/acquisition"}

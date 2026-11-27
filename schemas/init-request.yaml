@@ -1,0 +1,8 @@
+$id: ma://schemas/init-request
+# Payload of `ma init`: the owner's request, word for word, and an optional locale.
+type: object
+additionalProperties: false
+required: [request]
+properties:
+  request: {type: string, minLength: 3, maxLength: 20000}
+  locale: {type: string, enum: [en, ru]}

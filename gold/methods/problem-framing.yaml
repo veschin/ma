@@ -1,0 +1,39 @@
+id: problem-framing
+version: 1.0.0
+status: CANDIDATE
+stage: G5
+execution: MODEL
+sources: [S04, S05, S09]
+principles:
+  - {source: S04, principle: domain-knowledge}
+  - {source: S04, principle: optative-indicative}
+  - {source: S05, principle: assumption}
+  - {source: S05, principle: stakeholder}
+  - {source: S09, principle: context-validation}
+required_modes: [ANALYSIS]
+activation_rule_id: mode-floor
+dependencies: [research-synthesis]
+inputs:
+  - {kind: contract, cardinality: one}
+  - {kind: decision, cardinality: many}
+  - {kind: evidence, cardinality: many}
+checks:
+  - {id: problem-stated, subject: run, validator: framing-v1, on_adverse: block}
+  - {id: assumptions-premised, subject: run, validator: references-v1, on_adverse: block}
+outputs: [assumption, alternative]
+output_schema_id: problem-framing-output
+evidence_policy: >-
+  Domain facts must cite current records; user-stated context is a declaration, not a
+  verified fact about the environment. An assumption without a premise is kept and
+  labelled as inferred.
+tradeoff_dimensions: [assumption-risk, openness, effort]
+validator_ids: [output-schema-v1, references-v1, framing-v1]
+completion_rule_id: all-blocking-checks-satisfied
+exception_tags: []
+emits:
+  - {path: "assumptions[]", kind: assumption, origin: HYPOTHESIS, verification: STRUCTURE_VALIDATED, key: id, role: assumption}
+  - {path: "approaches[]", kind: alternative, origin: HYPOTHESIS, verification: ATTRIBUTED, key: id, role: candidate_approach}
+limitation: >-
+  K, S and R are kept apart as record kinds only; no formal entailment is checked.
+  Keeping candidate approaches open is a structural requirement, not a proof that the
+  framing avoided premature fixation.

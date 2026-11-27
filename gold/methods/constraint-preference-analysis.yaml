@@ -1,0 +1,41 @@
+id: constraint-preference-analysis
+version: 1.0.0
+status: CANDIDATE
+stage: G5
+execution: MODEL
+sources: [S05, S08, S10]
+principles:
+  - {source: S05, principle: goal-quality}
+  - {source: S08, principle: softgoal}
+  - {source: S08, principle: satisficing}
+  - {source: S10, principle: checklist-attributes}
+required_modes: [ANALYSIS]
+activation_rule_id: mode-floor
+dependencies: [problem-framing]
+inputs:
+  - {kind: contract, cardinality: one}
+  - {kind: assumption, cardinality: many}
+checks:
+  - {id: constraints-classified, subject: run, validator: constraints-v1, on_adverse: block}
+  - {id: softgoals-preserved, subject: run, validator: constraints-v1, on_adverse: block}
+  - {id: priorities-consistent, subject: run, validator: constraints-v1, on_adverse: block}
+outputs: [preference, conflict]
+output_schema_id: constraint-preference-analysis-output
+evidence_policy: >-
+  Hard constraints come only from confirmed REQUIRED and FORBIDDEN rows and acceptance
+  rows. A softgoal keeps its original wording; a measurable dimension is recorded
+  beside it as an operationalization and never replaces it.
+  Record a suspected conflict as POTENTIAL. Use UNRESOLVED only when the current
+  evidence establishes that the conditions cannot both hold. A potential conflict
+  is not a reason to ask the owner to choose between conditions.
+tradeoff_dimensions: [measurability, fidelity-to-request, conflicts]
+validator_ids: [output-schema-v1, references-v1, constraints-v1]
+completion_rule_id: all-blocking-checks-satisfied
+exception_tags: []
+emits:
+  - {path: "soft[]", kind: preference, origin: HYPOTHESIS, verification: STRUCTURE_VALIDATED, key: ref, role: softgoal_measures}
+  - {path: "priorities[]", kind: preference, origin: HYPOTHESIS, verification: STRUCTURE_VALIDATED, key: null, role: priority_comparison}
+  - {path: "conflicts[]", kind: conflict, origin: HYPOTHESIS, verification: ATTRIBUTED, key: null, role: constraint_conflict}
+limitation: >-
+  Priority orderings are accepted only with a verbatim basis in the request or a row;
+  rows without an ordering stay incomparable. No numeric weights are derived.

@@ -1,0 +1,37 @@
+# Applicability scan: the model may propose a positive or an unknown fact with a premise
+# in the confirmed contract. A negative fact is never accepted here; it exists only as a
+# user-confirmed exclusion row that the runner maps to a reviewed template.
+$id: ma://schemas/applicability-scan
+type: object
+additionalProperties: false
+required: [facts, deferrals]
+properties:
+  facts:
+    type: array
+    maxItems: 6
+    items:
+      type: object
+      additionalProperties: false
+      required: [rule, value, premise, material, reason]
+      properties:
+        rule:
+          type: string
+          enum: [material-decision, quantitative-question, goal-obstacle, persistent-mutation, human-interaction, specification-output]
+        value: {type: string, enum: ["TRUE", "UNKNOWN"]}
+        premise: {$ref: "common#/$defs/premise"}
+        material: {type: boolean}
+        reason: {$ref: "common#/$defs/text"}
+  deferrals:
+    type: array
+    maxItems: 6
+    items:
+      type: object
+      additionalProperties: false
+      required: [rule, reason, impact, reopen_condition]
+      properties:
+        rule:
+          type: string
+          enum: [material-decision, quantitative-question, goal-obstacle, persistent-mutation, human-interaction, specification-output]
+        reason: {$ref: "common#/$defs/text"}
+        impact: {$ref: "common#/$defs/text"}
+        reopen_condition: {$ref: "common#/$defs/text"}

@@ -1,0 +1,37 @@
+id: usability-analysis
+version: 1.0.0
+status: CANDIDATE
+stage: G5
+execution: MODEL
+sources: [S11, S08]
+principles:
+  - {source: S11, principle: usability-definition}
+  - {source: S11, principle: scope-limit}
+  - {source: S08, principle: satisficing}
+required_modes: []
+activation_rule_id: human-interaction
+dependencies: [research-synthesis]
+inputs:
+  - {kind: contract, cardinality: one}
+  - {kind: evidence, cardinality: many}
+checks:
+  - {id: audience-tasks-context, subject: run, validator: usability-v1, on_adverse: block}
+  - {id: measures-honest, subject: run, validator: usability-v1, on_adverse: block}
+outputs: [scenario, hypothesis]
+output_schema_id: usability-analysis-output
+evidence_policy: >-
+  Usability is an outcome of use in a context. A measure must name its evidence kind:
+  heuristic judgement, task metric, user study or none. A user-study claim without a
+  current record that holds the observations is rejected.
+tradeoff_dimensions: [evidence-strength, cost-of-validation, coverage-of-tasks]
+validator_ids: [output-schema-v1, references-v1, usability-v1]
+completion_rule_id: all-blocking-checks-satisfied
+exception_tags: []
+emits:
+  - {path: "tasks[]", kind: scenario, origin: HYPOTHESIS, verification: STRUCTURE_VALIDATED, key: id, role: user_task}
+  - {path: "scenarios[]", kind: scenario, origin: HYPOTHESIS, verification: STRUCTURE_VALIDATED, key: id, role: interaction_scenario}
+  - {path: "measures[]", kind: hypothesis, origin: HYPOTHESIS, verification: ATTRIBUTED, key: null, role: usability_measure}
+limitation: >-
+  Only the abstract of the standard was accessible, and it names no method. The output
+  is a qualified design input: heuristic evaluation, task metrics and real usability
+  validation are kept distinct, and no usability score is produced.

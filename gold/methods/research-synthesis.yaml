@@ -1,0 +1,42 @@
+id: research-synthesis
+version: 1.0.0
+status: CANDIDATE
+stage: G3
+execution: MODEL
+sources: [S02a, S03]
+principles:
+  - {source: S02a, principle: synthesis}
+  - {source: S02a, principle: quality-evaluation}
+  - {source: S03, principle: duplicates}
+required_modes: [RESEARCH]
+activation_rule_id: mode-floor
+dependencies: [evidence-extraction]
+inputs:
+  - {kind: contract, cardinality: one}
+  - {kind: research_question, cardinality: many}
+  - {kind: evidence, cardinality: many}
+  - {kind: unknown, cardinality: many}
+  - {kind: conflict, cardinality: many}
+checks:
+  - {id: question-coverage, subject: question, validator: question-coverage-v1, on_adverse: investigate}
+  - {id: conclusions-traced, subject: run, validator: references-v1, on_adverse: block}
+  - {id: conflicts-visible, subject: run, validator: output-schema-v1, on_adverse: block}
+outputs: [decision, conflict]
+output_schema_id: research-synthesis-output
+evidence_policy: >-
+  A conclusion is an attributed synthesis of the cited claims under their recorded
+  scope. A gap is a valid outcome for a question; an unanswered question without a gap
+  entry is not.
+  Summarize contradictions between evidence records here. Conflicts between
+  contract rows belong to constraint analysis. Do not ask for research probes
+  on a deliverable that has not been built; leave those checks to TEST.
+tradeoff_dimensions: [coverage, confidence, cost]
+validator_ids: [output-schema-v1, references-v1, question-coverage-v1]
+completion_rule_id: all-blocking-checks-satisfied
+exception_tags: []
+emits:
+  - {path: "conclusions[]", kind: decision, origin: HYPOTHESIS, verification: ATTRIBUTED, key: question, role: conclusion}
+  - {path: "conflicts[]", kind: conflict, origin: HYPOTHESIS, verification: ATTRIBUTED, key: null, role: synthesis_conflict}
+limitation: >-
+  The method reconciles what was retrieved relative to the agreed protocol. It does not
+  establish that the search found every relevant source, and it cannot vote a conflict away.

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Create the package-local virtual environment with pinned open-source dependencies.
+#   bootstrap            create or reuse .venv and install requirements.txt
+#   bootstrap --dry-run  print what would happen; change nothing
+set -uo pipefail
+DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+cd "$DIR/.."
+if [ "${1:-}" = "--dry-run" ]; then
+  printf 'Would create %s/.venv with uv and install requirements.txt\n' "$PWD"
+  exit 0
+fi
+command -v uv >/dev/null || { echo "bootstrap: uv is not installed" >&2; exit 1; }
+[ -x .venv/bin/python ] || uv venv --python 3.13 .venv >&2 || { echo "bootstrap: could not create .venv" >&2; exit 1; }
+uv pip install --python .venv/bin/python -r requirements.txt >&2 || { echo "bootstrap: dependency install failed" >&2; exit 1; }
+.venv/bin/python -c "import psycopg, yaml, jsonschema" && echo "environment ready: $PWD/.venv" >&2
